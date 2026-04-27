@@ -1,1 +1,1 @@
-Welcome to the ariane wiki!
+Welcome to the CVA6 wiki!
