@@ -452,3 +452,17 @@ Compiler guards are the exception to the rule against conditional compiler direc
     endclass
 `endif
 ```
+
+### Macro Expansion
+Many development teams will implement commonly used code-blocks as a code macro.
+This can significantly aid in re-use and code read-ability.
+Below is an example from the lowRISC Ibex repository:
+```systemverilog
+`define IS_SLLI (`IS_ITYPE(3'b001) && `INSTR[31:25] == 7'b0000000)
+
+...
+
+if (`IS_SLLI) process_shift_left_logical_immediate();
+```
+
+Most OpenHW Foundation projects take no specific position on the use of macro expansion, other than to caution that their overuse can lead to code that is difficult to maintain.
