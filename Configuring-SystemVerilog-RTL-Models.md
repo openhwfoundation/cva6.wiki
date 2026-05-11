@@ -1,3 +1,8 @@
+<!--
+Copyright (c) 2026, Eclipse Foundation AISBL
+SPDX-License-Identifier: CC-BY-4.0
+Original author: Mike Thompson email: mike.thompson@eclipse-foundation.org
+-->
 # Introduction
 SystemVerilog supports a rich set of language constructs for managing configurations of RTL models and testbenches.  Unfortunately, these language constructs are not widely known and are typically not taught to students or junior engineers.  Worse, not all of these can be used by RTL code (that is, SystemVerilog intended to be synthesized into a gate-level representation).  As a result, many engineers use conditional compiler directives because they are easy to use and are supported by virtually all commercial and open-source EDA tools.
 This leads to RTL code that is difficult to read, use and maintain.  The purpose of this document is to explain why conditional compiler directives should be avoided and to recommend alternative strategies for handling multiple build configurations of your SystemVerilog RTL.
@@ -27,7 +32,7 @@ Code with even a small number of conditional compiler directives is hard to read
 ## Examples
 ### Example 1: The "Silent Syntax Error"
 The example below defines a conditional compiler directives called USE_AES_256  to select which of two modules are instantiated in a module called crypto_engine.  Note that the code in the `else block is never seen by the compiler, so the typo may persist undiscovered.
-```
+```systemverilog
 `define USE_AES_256
 
 module crypto_engine (input logic clk, ...);
@@ -44,7 +49,7 @@ endmodule
 
 ### Example 2: The "Compilation Order Trap”
 Directives are sensitive to the order in which files are read by the compiler.  Consider the two files below.  The value of BIT_WIDTH in File 2 is dependent on the order in which these files are compiled.  If simulation compiled File 1 before File 2 and synthesis compiled File 1 after File 2, then the design that was verified would be different than the design that was implemented.
-```
+```systemverilog
 // File 1                           // File 2
 // Set BIT_WIDTH                    // This code defaults BIT_WIDTH to 64,
 `define BIT_WIDTH 32                // but if File 1 was compiled first,
@@ -60,7 +65,7 @@ bit [BIT_WIDTH-1:0] bus1;
 
 ### Example 3: The “Global Namespace Problem”
 This example illustrates both the “compilation order trap” and the effects of a global namespace.  Not only does the logic and behavior of the multi_core module depend on the compilation order of the source files, using a conditional compiler directive to configure the logic and behavior of the cva6_core means that it is difficult to have different configurations of the cva6_core in the multi_core module.
-```
+```systemverilog
 // File: global_defs.svh
 `define XIF
 
@@ -85,7 +90,7 @@ endmodule: multi_core
 ```
 
 Of course, difficult does not mean impossible.  It is possible to force conditional compiler directives to have different configurations of the cva6_core in the multi_core module:
-```
+```systemverilog
 // File: multi_core.sv
 module multi_core #(...) (...)
 
@@ -113,7 +118,7 @@ The following subsections will demonstrate the use of the above code constructs 
 Consider an alternative to the first example using SystemVerilog parameters instead of `ifdef`…`else`…`endif`. When using a parameter, the compiler will parse both branches of the code block. So the **aes_127_core** typo will be caught by the compiler, regardless of which mode you are currently testing.
 
 In the code below we expand on the example with a second code block controlled by a parameter called ENABLE_DEBUG.  Note that although all of the code in the en_dbg block is always compiled, it is excluded if the if condition is false.
-```
+```systemverilog
 module crypto_engine #(
     parameter bit USE_AES_256  = 1,
     parameter bit ENABLE_DEBUG = 0
@@ -138,7 +143,7 @@ endmodule: crypto_engine
 ```
 ### Refactoring Example #2: Fine-grain configuration
 Not everything is about big changes.  Consider this ‘fine-grain’ example:
-```
+```systemverilog
 module crypto_engine #(
     parameter bit USE_AES_256  = 1,
     parameter bit ENABLE_DEBUG = 0
@@ -152,7 +157,7 @@ assign debug_o = ENABLE_DEBUG ? debug_r : '0;
 ```
 
 ### Refactoring Example #3: Case Selection
-```
+```systemverilog
 module case_selection #(parameter int XLEN = 64)();
     string ins = "addw";
 
@@ -187,7 +192,7 @@ Instead of a header file full of `defines`, a configuration package contains `ty
 
 ### Create the Configuration Package
 This file replaces your "config.vh" or "defines.svh".
-```
+```systemverilog
 package design_cfg_pkg;
     // Parameters are typed and scoped
     typedef enum logic [1:0] { MODE_LOW_POWER, MODE_BALANCED, MODE_PERFORMANCE
@@ -200,9 +205,9 @@ endpackage : design_cfg_pkg
 ```
 
 ### Import the Package in Your Module
-Instead of relying on the preprocessor to find a macro, you explicitly import the package.
+Instead of relying on the preprocessor to find a macro, you explicitly import the package into your module or class.
+```systemverilog
 module top_controller
-```
     import design_cfg_pkg::*; // Bring parameters into this scope
 (
     input  logic [DATA_WIDTH-1:0] data_in,
@@ -236,7 +241,7 @@ The following is an example that handles multiple chip variants using the above 
 ### The Multi-Variant Template
 #### The Common Definitions Package
 This contains types and constants that never change across all devices.
-```
+```systemverilog
 package chip_common_pkg;
     // Common bus widths, opcodes, or status types
     typedef struct packed {
@@ -250,7 +255,7 @@ endpackage : chip_common_pkg
 
 #### The Variant Selection Package
 This is where you define the "personality" of the specific chip you are building. You can use a typedef or a localparam to act as the master switch.  Note that this variant package imports the common package.
-```
+```systemverilog
 package chip_config_pkg;
     import chip_common_pkg::*;
 
@@ -271,7 +276,7 @@ endpackage : chip_config_pkg
 
 #### The Top-Level Module
 The top-level logic uses these parameters to physically "shape" the hardware.
-```
+```systemverilog
 module chip_top 
     import chip_common_pkg::*;
     import chip_config_pkg::*;
@@ -325,7 +330,7 @@ Below we will explore both strategies.  Note that the first strategy is useful f
 
 #### Multiple variants per Package
 Let’s have a look at the chip_config_pkg from the previous example, with added local parameters.
-```
+```systemverilog
 package chip_config_pkg;
     import chip_common_pkg::*;
 
@@ -358,7 +363,7 @@ While you cannot use a `generate` block to conditionally declare a port in the m
 
 ### The "Stub" Interface Pattern
 The most robust way to handle optional interfaces is to always define the interface port in the module definition and use a generate block inside the module to decide whether to connect it to internal logic or "stub" it out (tie it to safe values).
-```
+```systemverilog
 module cpu_core
     import chip_common_pkg::*;
     import chip_config_pkg::*;
@@ -421,7 +426,7 @@ To create a specific configuration of the CVA6, follow the steps below.  If you 
 ${CVA6_REPO_DIR}/core/include/${TARGET_CFG}_config_pkg.sv
 Note that the filelist also includes other needed packages, such as the build_config_pkg discussed in the next step.
 5. The corev_apu testbench located at corev_apu/tb/ariane_tb.sv also references the config package at compile time ([link](https://github.com/openhwgroup/cva6/blob/master/corev_apu/tb/ariane_tb.sv#L36C5-L36C107)). It does not choose the configuration itself, but simply imports the config package that was selected and compiled by the build flow.  Note that the package is not imported using the SystemVerilog import syntax.  Rather, the testbench builds a local parameter, CVA6Cfg, of type cva6_cfg_t using the [build_config function](https://github.com/openhwgroup/cva6/blob/100bb05ae8bb589adf51ad8cd1d07d35169c5564/core/include/build_config_pkg.sv#L1) built into the build_config_pkg:
-```
+```systemverilog
   localparam config_pkg::cva6_cfg_t CVA6Cfg =
              build_config_pkg::build_config(cva6_config_pkg::cva6_cfg);
 ```
@@ -431,7 +436,7 @@ In the case where configuration decisions must be made at compile time, conditio
 
 ### Compiler Guards
 Compiler guards are the exception to the rule against conditional compiler directives.  Rather than being accepted in exceptional circumstances, compiler guards are required for all SystemVerilog sources.  Effort should be made to uniquify the name of the directive.
-```
+```systemverilog
 `ifndef __MY_UVM_AGENT__
     `define __MY_UVM_AGENT__
 `else
