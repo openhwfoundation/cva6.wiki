@@ -417,9 +417,14 @@ By moving toward Packages, generate blocks, and parameter-driven logic, your Sys
 ## Use Case: the OpenHW Foundation CVA6
 The CVA6 is one of the most configurable IPs in the OpenHW CORE-V family of cores.  This is due to its academic origins, longevity and the large and active community of developers working with the IP.  As such, the methods used to define and control a specific configuration of the CVA6 does not strictly adhere to the purest’s view of the world discussed above.  Nevertheless, the CVA6 follows a strict and robust methodology for defining and controlling configurations.
 
+The parameterization strategy used by the CVA6 supports [heterogeneous-variants](#heterogeneous-variants).
+A specific challenge faced by the CVA6 is the shear number of configuration options available.
+To simplify the definition of specific variants, most configuration is defined as a member of a SystemVerilog _struct_, defined in the CVA6 package file.  This allows for a simplified definition of each instance of the CVA6. A consequence of using SystemVerilog structs in this way means you cannot add fields computed from the values of other fields as show above.  The workaround for this is the `build_config_pkg::build_config(cva6_config_pkg::cva6_cfg)` function defined in [core/include/build_config_pkg.sv](https://github.com/openhwgroup/cva6/blob/f0c274cad66b84cd58379880741680351c7ce9ab/core/include/build_config_pkg.sv#L1). This function returns an instance of the configuration structure with all parameter values computed from the user-provided configuration for each CVA6 instance.
+
+### Creating your own CVA6 configuration
 To create a specific configuration of the CVA6, follow the steps below.  If you have any questions, please reach out to a member of the OpenHW Foundation or raise an Issue on the CVA6 GitHub repository.
 
-1. Create a SystemVerilog configuration package.  This is a significant amount of work as you will need to invest time and effort to fully understand what is (and is not!) configurable before creating your own specific configuration.
+1. Create a SystemVerilog configuration package. Start by reviewing on of the examples in `core/include`. This is a significant amount of work as you will need to invest time and effort to fully understand what is (and is not!) configurable before creating your own specific configuration.
 2. Place your configuration package in the [core/include](https://github.com/openhwgroup/cva6/tree/master/core/include) directory.  The name of this file should be ${TARGET_CFG}_config_pkg.sv, and the name of the package must be cva6_config_pkg.
 3. The repo root [Makefile](https://github.com/openhwgroup/cva6/blob/100bb05ae8bb589adf51ad8cd1d07d35169c5564/Makefile#L101C1-L112C6) defines TARGET_CFG and uses it as needed to select your configuration.  The Makefile is written such that this variable can be passed on the make command-line or from a shell environment variable.
 4. The RTL filelist ([Flist.cva6](https://github.com/openhwgroup/cva6/blob/master/core/Flist.cva6#L88)) includes the config package like this:
