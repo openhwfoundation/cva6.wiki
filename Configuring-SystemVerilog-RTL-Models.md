@@ -6,31 +6,33 @@ Original author: Mike Thompson email: mike.thompson@eclipse-foundation.org
 # Introduction
 SystemVerilog supports a rich set of language constructs for managing configurations of RTL models and testbenches.  Unfortunately, these language constructs are not widely known and are typically not taught to students or junior engineers.  Worse, not all of these can be used by RTL code (that is, SystemVerilog intended to be synthesized into a gate-level representation).  As a result, many engineers use conditional compiler directives because they are easy to use and are supported by virtually all commercial and open-source EDA tools.
 This leads to RTL code that is difficult to read, use and maintain.  The purpose of this document is to explain why conditional compiler directives should be avoided and to recommend alternative strategies for handling multiple build configurations of your SystemVerilog RTL.
-Several examples from OpenHW Foundation projects will be discussed.
+
+Experienced developers who just want to know how to create a CVA6 variant can skip to the [CVA6 use case](#creating-your-own-cva6-configuration) sub-section of this wiki.
 
 ## What are Conditional Compiler Directives?
 SystemVerilog conditional compilation compiler directives are the `define`, `undef`, `ifdef`, `ifndef`, `else`, `elsif`, `endif` and `undefineall` keywords.  They can be used to include or exclude blocks of text during compilation.  More commonly known as preprocessor macros, or simply directives, they are widely used for managing multiple build configurations.  However they are considered a "dangerous" coding practice and OpenHW Foundation projects will not accept a pull-request that introduces conditional compilation compiler directives into its SystemVerilog RTL code-base.
 The rationale for this position is discussed below.
 
-### Global Namespace Pollution
+### Why are Conditional Compiler Directives a "Bad Thing"?
+#### Global Namespace Pollution
 Conditional compiler directives exist in a global namespace and do not respect scopes (packages, modules, or classes). If a conditional compiler directive is defined anywhere, it is defined for the entire compilation unit, including all of your RTL and testbench code. One consequence of this is that it is cumbersome to compile or synthesize two different configurations of your RTL in the same compilation unit.  For example, suppose you were trying to compile two instances of the CVA6 into a single module and that only one of these CVA6 instances supports the [CORE-V eXtension Interface](https://docs.openhwgroup.org/projects/openhw-group-core-v-xif/en/latest/intro.html).  If compilation of the X-IF was controlled by conditional compiler directives, it would not be possible to do this without fine-grain control of the compilation order of the RTL.
 
 A typical “solution” to this issue is to embed `undef` and `define` statements into the module that instantiates the cores to include the X-IF for one instance and exclude it for the others.  Over time this leads to a very fragile and difficult to maintain code base.
 
-### "Hidden" Code and Compilation Fragility
+#### "Hidden" Code and Compilation Fragility
 The SystemVerilog preprocessor physically removes any text in the source code that doesn't meet the condition, so the compiler never sees it. A syntax error inside an `else` block will remain undetected if that specific condition was never triggered.
 
-### Lack of Type Checking
+#### Lack of Type Checking
 Conditional compiler directives are simple text replacements. They have no concept of data types, parameters, or SystemVerilog hierarchy. This severely limits the configurability of the design as you cannot use constant variables or parameters to trigger an `ifdef`.
 
-### Hidden Control
+#### Hidden Control
 Conditional compiler directives can be set anywhere in the source code (e.g. `define`) and/or on the tool command-line (e.g. +define).  They can also be un-set anywhere in the source code (e.g.`undef`).  This lack of a single-point-of-control makes code very difficult to maintain and can lead to unexpected results.
 
-### “Ugly” code
+#### “Ugly” code
 Code with even a small number of conditional compiler directives is hard to read and therefore hard to maintain.  As multiple configurations are added to the code base, each controlled by its own set of directives, the code becomes ever more cumbersome.
 
-## Examples
-### Example 1: The "Silent Syntax Error"
+### Examples
+#### Example 1: The "Silent Syntax Error"
 The example below defines a conditional compiler directives called USE_AES_256  to select which of two modules are instantiated in a module called crypto_engine.  Note that the code in the `else block is never seen by the compiler, so the typo may persist undiscovered.
 ```systemverilog
 `define USE_AES_256
@@ -47,7 +49,7 @@ module crypto_engine (input logic clk, ...);
 endmodule
 ```
 
-### Example 2: The "Compilation Order Trap”
+#### Example 2: The "Compilation Order Trap”
 Directives are sensitive to the order in which files are read by the compiler.  Consider the two files below.  The value of BIT_WIDTH in File 2 is dependent on the order in which these files are compiled.  If simulation compiled File 1 before File 2 and synthesis compiled File 1 after File 2, then the design that was verified would be different than the design that was implemented.
 ```systemverilog
 // File 1                           // File 2
@@ -63,7 +65,7 @@ bit [BIT_WIDTH-1:0] bus1;
 ```
 
 
-### Example 3: The “Global Namespace Problem”
+#### Example 3: The “Global Namespace Problem”
 This example illustrates both the “compilation order trap” and the effects of a global namespace.  Not only does the logic and behavior of the multi_core module depend on the compilation order of the source files, using a conditional compiler directive to configure the logic and behavior of the cva6_core means that it is difficult to have different configurations of the cva6_core in the multi_core module.
 ```systemverilog
 // File: global_defs.svh
