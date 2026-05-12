@@ -7,7 +7,7 @@ Original author: Mike Thompson email: mike.thompson@eclipse-foundation.org
 SystemVerilog supports a rich set of language constructs for managing configurations of RTL models and testbenches.  Unfortunately, these language constructs are not widely known and are typically not taught to students or junior engineers.  Worse, not all of these can be used by RTL code (that is, SystemVerilog intended to be synthesized into a gate-level representation).  As a result, many engineers use conditional compiler directives because they are easy to use and are supported by virtually all commercial and open-source EDA tools.
 This leads to RTL code that is difficult to read, use and maintain.  The purpose of this document is to explain why conditional compiler directives should be avoided and to recommend alternative strategies for handling multiple build configurations of your SystemVerilog RTL.
 
-Experienced developers who just want to know how to create a CVA6 variant can skip to the [CVA6 use case](#creating-your-own-cva6-configuration) sub-section of this wiki.
+Experienced developers who just want to know how to create a CVA6 variant can skip to the [CVA6 use case](#use-case-the-openhw-foundation-cva6) sub-section of this wiki.
 
 ## What are Conditional Compiler Directives?
 SystemVerilog conditional compilation compiler directives are the `define`, `undef`, `ifdef`, `ifndef`, `else`, `elsif`, `endif` and `undefineall` keywords.  They can be used to include or exclude blocks of text during compilation.  More commonly known as preprocessor macros, or simply directives, they are widely used for managing multiple build configurations.  However they are considered a "dangerous" coding practice and OpenHW Foundation projects will not accept a pull-request that introduces conditional compilation compiler directives into its SystemVerilog RTL code-base.
@@ -455,14 +455,16 @@ Compiler guards are the exception to the rule against conditional compiler direc
 
 ### Macro Expansion
 Many development teams will implement commonly used code-blocks as a code macro.
-This can significantly aid in re-use and code read-ability.
-Below is an example from the lowRISC Ibex repository:
+Below is an example that provides a common messaging service for both UVM and non-UVM environments:
 ```systemverilog
-`define IS_SLLI (`IS_ITYPE(3'b001) && `INSTR[31:25] == 7'b0000000)
-
-...
-
-if (`IS_SLLI) process_shift_left_logical_immediate();
+`define cvv_info(ID, MSG, SEV) \
+  `ifdef UVM \
+    `uvm_info(ID, MSG, SEV) \
+  `else \
+    $display("CORE-V-VERIF INFO @ %0t [%0s]: %0s", $time, ID, MSG); \
+  `endif
 ```
 
-Most OpenHW Foundation projects take no specific position on the use of macro expansion, other than to caution that their overuse can lead to code that is difficult to maintain.
+While most OpenHW Foundation projects take no specific position on the use of macro expansion,
+please use caution as over time the overuse of these kinds of code constructs can lead to code that is difficult to maintain.
+Used in moderation, macro expansions can significantly aid in re-use and code read-ability.
