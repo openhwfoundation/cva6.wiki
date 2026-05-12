@@ -428,14 +428,34 @@ To create a specific configuration of the CVA6, follow the steps below.  If you 
 
 1. Create a SystemVerilog configuration package. Start by reviewing on of the examples in `core/include`. This is a significant amount of work as you will need to invest time and effort to fully understand what is (and is not!) configurable before creating your own specific configuration.
 2. Place your configuration package in the [core/include](https://github.com/openhwgroup/cva6/tree/master/core/include) directory.  The name of this file should be ${TARGET_CFG}_config_pkg.sv, and the name of the package must be cva6_config_pkg.
-3. The repo root [Makefile](https://github.com/openhwgroup/cva6/blob/100bb05ae8bb589adf51ad8cd1d07d35169c5564/Makefile#L101C1-L112C6) defines TARGET_CFG and uses it as needed to select your configuration.  The Makefile is written such that this variable can be passed on the make command-line or from a shell environment variable.
-4. The RTL filelist ([Flist.cva6](https://github.com/openhwgroup/cva6/blob/master/core/Flist.cva6#L88)) includes the config package like this:
+
+### How the CVA6 configuration works
+1. The repo root [Makefile](https://github.com/openhwgroup/cva6/blob/100bb05ae8bb589adf51ad8cd1d07d35169c5564/Makefile#L101C1-L112C6) defines TARGET_CFG and uses it as needed to select your configuration.  The Makefile is written such that this variable can be passed on the make command-line or from a shell environment variable.
+2. The RTL filelist ([Flist.cva6](https://github.com/openhwgroup/cva6/blob/master/core/Flist.cva6#L88)) includes the config package like this:
 ${CVA6_REPO_DIR}/core/include/${TARGET_CFG}_config_pkg.sv
 Note that the filelist also includes other needed packages, such as the build_config_pkg discussed in the next step.
-5. The corev_apu testbench located at corev_apu/tb/ariane_tb.sv also references the config package at compile time ([link](https://github.com/openhwgroup/cva6/blob/master/corev_apu/tb/ariane_tb.sv#L36C5-L36C107)). It does not choose the configuration itself, but simply imports the config package that was selected and compiled by the build flow.  Note that the package is not imported using the SystemVerilog import syntax.  Rather, the testbench builds a local parameter, CVA6Cfg, of type cva6_cfg_t using the [build_config function](https://github.com/openhwgroup/cva6/blob/100bb05ae8bb589adf51ad8cd1d07d35169c5564/core/include/build_config_pkg.sv#L1) built into the build_config_pkg:
+3. The [corev_apu](https://github.com/openhwgroup/cva6/blob/f0c274cad66b84cd58379880741680351c7ce9ab/corev_apu/tb/ariane_tb.sv#L33) testbench also references the config package at compile time ([link](https://github.com/openhwgroup/cva6/blob/master/corev_apu/tb/ariane_tb.sv#L36C5-L36C107)). It does not choose the configuration itself, but simply imports the config package that was selected and compiled by the build flow.  Note that the package is not imported using the SystemVerilog import syntax.  Rather, the testbench builds a local parameter, CVA6Cfg, of type cva6_cfg_t using the [build_config function](https://github.com/openhwgroup/cva6/blob/100bb05ae8bb589adf51ad8cd1d07d35169c5564/core/include/build_config_pkg.sv#L1) built into the build_config_pkg:
 ```systemverilog
   localparam config_pkg::cva6_cfg_t CVA6Cfg =
              build_config_pkg::build_config(cva6_config_pkg::cva6_cfg);
+```
+4. `CVA6Cfg` generated in the previous step is used in the [cva6 module](https://github.com/openhwgroup/cva6/blob/f0c274cad66b84cd58379880741680351c7ce9ab/core/cva6.sv#L18) to populate the specific parameters and localparms used by the cva6 core.  For the most part, these are simply done via simple assignments:
+```systemverilog
+  localparam type icache_req_t = struct packed {
+    logic [CVA6Cfg.ICACHE_SET_ASSOC_WIDTH-1:0] way;  // way to replace
+    logic [CVA6Cfg.PLEN-1:0] paddr;  // physical address
+    logic nc;  // noncacheable
+    logic [CVA6Cfg.MEM_TID_WIDTH-1:0] tid;  // thread id (used as transaction id in Ariane)
+  },
+```
+In other cases, the data-type of the parameter depends on the values in the configuration package, so a simple assignment will not work. 
+SystemVerilog cannot take a type as a function argument, so [macro expansion](#macro-expansion) is used to create an assignment at compile-time:
+```systemverilog
+  // see core/include/cvxif_types.svh
+  `define HARTID_T(Cfg) logic [Cfg.X_HARTID_WIDTH-1:0]
+
+  // core/cva6.sv
+  parameter type hartid_t = `HARTID_T(CVA6Cfg),
 ```
 
 ## Exception Cases
