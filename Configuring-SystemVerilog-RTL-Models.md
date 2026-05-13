@@ -10,7 +10,7 @@ This leads to RTL code that is difficult to read, use and maintain.  The purpose
 Experienced developers who just want to know how to create a CVA6 variant can skip to the [CVA6 use case](#use-case-the-openhw-foundation-cva6) sub-section of this wiki.
 
 ## What are Conditional Compiler Directives?
-SystemVerilog conditional compilation compiler directives are the `define`, `undef`, `ifdef`, `ifndef`, `else`, `elsif`, `endif` and `undefineall` keywords.  They can be used to include or exclude blocks of text during compilation.  More commonly known as preprocessor macros, or simply directives, they are widely used for managing multiple build configurations.  However they are considered a "dangerous" coding practice and OpenHW Foundation projects will not accept a pull-request that introduces conditional compilation compiler directives into its SystemVerilog RTL code-base.
+SystemVerilog conditional compilation compiler directives are the **&#96;define**, **&#96;undef**, **&#96;ifdef**, **&#96;ifndef**, **&#96;else**, **&#96;elsif**, **&#96;endif** and **&#96;undefineall** keywords.  They can be used to include or exclude blocks of text during compilation.  More commonly known as preprocessor macros, or simply directives, they are widely used for managing multiple build configurations.  However they are considered a "dangerous" coding practice and OpenHW Foundation projects will not accept a pull-request that introduces conditional compilation compiler directives into its SystemVerilog RTL code-base.
 The rationale for this position is discussed below.
 
 ### Why are Conditional Compiler Directives a "Bad Thing"?
@@ -23,10 +23,10 @@ A typical “solution” to this issue is to embed `undef` and `define` statemen
 The SystemVerilog preprocessor physically removes any text in the source code that doesn't meet the condition, so the compiler never sees it. A syntax error inside an `else` block will remain undetected if that specific condition was never triggered.
 
 #### Lack of Type Checking
-Conditional compiler directives are simple text replacements. They have no concept of data types, parameters, or SystemVerilog hierarchy. This severely limits the configurability of the design as you cannot use constant variables or parameters to trigger an `ifdef`.
+Conditional compiler directives are simple text replacements. They have no concept of data types, parameters, or SystemVerilog hierarchy. This severely limits the configurability of the design as you cannot use constant variables or parameters to trigger an **&#96;ifdef**.
 
 #### Hidden Control
-Conditional compiler directives can be set anywhere in the source code (e.g. `define`) and/or on the tool command-line (e.g. +define).  They can also be un-set anywhere in the source code (e.g.`undef`).  This lack of a single-point-of-control makes code very difficult to maintain and can lead to unexpected results.
+Conditional compiler directives can be set anywhere in the source code (e.g. **&#96;define**) and/or on the tool command-line (e.g. **+define**).  They can also be un-set anywhere in the source code (e.g.**&#96;undef**).  This lack of a single-point-of-control makes code very difficult to maintain and can lead to unexpected results.
 
 #### “Ugly” code
 Code with even a small number of conditional compiler directives is hard to read and therefore hard to maintain.  As multiple configurations are added to the code base, each controlled by its own set of directives, the code becomes ever more cumbersome.
@@ -117,7 +117,7 @@ The list below summarizes alternative SystemVerilog constructs that support more
 The following subsections will demonstrate the use of the above code constructs to refactor the previous examples to avoid the use of conditional compiler directives.
 
 ### Refactoring Example #1: Course-grain configuration
-Consider an alternative to the first example using SystemVerilog parameters instead of `ifdef`…`else`…`endif`. When using a parameter, the compiler will parse both branches of the code block. So the **aes_127_core** typo will be caught by the compiler, regardless of which mode you are currently testing.
+Consider an alternative to the first example using SystemVerilog parameters instead of **&#96;ifdef**…**&#96;else**…**&#96;endif**. When using a parameter, the compiler will parse both branches of the code block. So the **aes_127_core** typo will be caught by the compiler, regardless of which mode you are currently testing.
 
 In the code below we expand on the example with a second code block controlled by a parameter called ENABLE_DEBUG.  Note that although all of the code in the en_dbg block is always compiled, it is excluded if the if condition is false.
 ```systemverilog
@@ -414,7 +414,7 @@ By moving toward Packages, generate blocks, and parameter-driven logic, your Sys
 * Use `Packages` for global constants and variant selection.
 * Use `generate` for adding/removing arrays of hardware modules.
 * Use `if (constant)` inside procedural blocks for behavioural toggles and to stub out optional interfaces.
-* Avoid `define` unless you are using them for file guards.
+* Avoid **&#96;define** unless you are using them for file guards.
 
 ## Use Case: the OpenHW Foundation CVA6
 The CVA6 is one of the most configurable IPs in the OpenHW CORE-V family of cores.  This is due to its academic origins, longevity and the large and active community of developers working with the IP.  As such, the methods used to define and control a specific configuration of the CVA6 does not strictly adhere to the purest’s view of the world discussed above.  Nevertheless, the CVA6 follows a strict and robust methodology for defining and controlling configurations.
