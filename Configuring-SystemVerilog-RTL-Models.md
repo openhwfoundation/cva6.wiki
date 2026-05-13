@@ -190,7 +190,7 @@ endmodule
 
 ## Organizing Configuration with Packages
 Using a SystemVerilog Package to manage parameters is the preferred way to manage configurability and eliminate global conditional compiler directives. It centralizes your configuration while maintaining strict scoping and type safety.
-Instead of a header file full of `defines`, a configuration package contains `typedefs`, and local parameters (`localparam`). Use of typedefs allows for abstraction and makes the code much more readable.
+Instead of a header file full of **&#96;defines**, a configuration package contains `typedefs`, and local parameters (`localparam`). Use of typedefs allows for abstraction and makes the code much more readable.
 
 ### Create the Configuration Package
 This file replaces your "config.vh" or "defines.svh".
