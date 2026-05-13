@@ -17,10 +17,10 @@ The rationale for this position is discussed below.
 #### Global Namespace Pollution
 Conditional compiler directives exist in a global namespace and do not respect scopes (packages, modules, or classes). If a conditional compiler directive is defined anywhere, it is defined for the entire compilation unit, including all of your RTL and testbench code. One consequence of this is that it is cumbersome to compile or synthesize two different configurations of your RTL in the same compilation unit.  For example, suppose you were trying to compile two instances of the CVA6 into a single module and that only one of these CVA6 instances supports the [CORE-V eXtension Interface](https://docs.openhwgroup.org/projects/openhw-group-core-v-xif/en/latest/intro.html).  If compilation of the X-IF was controlled by conditional compiler directives, it would not be possible to do this without fine-grain control of the compilation order of the RTL.
 
-A typical “solution” to this issue is to embed `undef` and `define` statements into the module that instantiates the cores to include the X-IF for one instance and exclude it for the others.  Over time this leads to a very fragile and difficult to maintain code base.
+A typical “solution” to this issue is to embed **&#96;undef** and **&#96;define** statements into the module that instantiates the cores to include the X-IF for one instance and exclude it for the others.  Over time this leads to a very fragile and difficult to maintain code base.
 
 #### "Hidden" Code and Compilation Fragility
-The SystemVerilog preprocessor physically removes any text in the source code that doesn't meet the condition, so the compiler never sees it. A syntax error inside an `else` block will remain undetected if that specific condition was never triggered.
+The SystemVerilog preprocessor physically removes any text in the source code that doesn't meet the condition, so the compiler never sees it. A syntax error inside an **&#96;else** block will remain undetected if that specific condition was never triggered.
 
 #### Lack of Type Checking
 Conditional compiler directives are simple text replacements. They have no concept of data types, parameters, or SystemVerilog hierarchy. This severely limits the configurability of the design as you cannot use constant variables or parameters to trigger an **&#96;ifdef**.
