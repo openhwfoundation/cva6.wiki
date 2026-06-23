@@ -1,3 +1,5 @@
+This page is outdated. Refer to [docs/01_cva6_user/CSR_Performance_Counters.rst](https://github.com/openhwgroup/cva6/blob/master/docs/01_cva6_user/CSR_Performance_Counters.rst).
+
 Ariane contains a couple of performance counters which can be accessed by software via `csr` instructions.
 
 | Address |       Name       |             Description             |
