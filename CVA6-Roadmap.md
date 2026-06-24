@@ -69,6 +69,22 @@ The OpenHW staff is deploying a new CI environment as a complement to the curren
 
 As a medium term objective, **RVB23** compatibility could be supported by a CV64A6 configuration. This would be an intermediate step to RVA23 support. More about RVA23 below.
 
+## FPGA support
+
+FPGA optimizations are triggered with FpgaEn and FpgaAlteraEn parameters. In addition, we strive to support one board for each FPGA vendor in CVA6 repo. Other boards can be supported in other repos.
+
+We plan to add support for a PolarFire FPGA-based board, in addition to already supported boards based on Altera and AMD (formerly Xilinx).
+
+## SW support for CVA6
+
+### Zephyr OS
+
+Zephyr on CV32A6 has floated around for some time. We plan to get it into an OpenHW SW repo.
+
+### Baremetal SDK
+
+In addition to available Linux support.
+
 # Longer term
 
 ## RVA23 profile support
