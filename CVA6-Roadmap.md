@@ -75,6 +75,8 @@ FPGA optimizations are triggered with FpgaEn and FpgaAlteraEn parameters. In add
 
 We plan to add support for a PolarFire FPGA-based board, in addition to already supported boards based on Altera and AMD (formerly Xilinx).
 
+Performance improvements of the CVA6 subsystem (``corev-apu``) for Genesys II (AMD-based) are also planned.
+
 ## SW support for CVA6
 
 ### Zephyr OS
