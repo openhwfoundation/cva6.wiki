@@ -113,9 +113,9 @@ A detailed analysis of gaps, with their actual RISC-V extension names, is on-goi
 
 For theses gaps, **contributions are welcome** to documentation, RTL design, CI (continuous integration) tests and ideally full verification.
 
-## New CV64A6 core verification and certification & SAIL as a reference
+## New CV64A6 core verification & SAIL as a reference
 
-Thales is contemplating the verification of a new CV64A6 configuration, incluing MMU and FPU. Key discussion points include the replacing of Spike by Sail as a reference mode for verification and CI. Certification is also considered in addition to TRL-5 verification.
+Thales is contemplating the verification of a new CV64A6 configuration, incluing MMU and FPU. Key discussion points include the replacing of Spike by Sail as a reference mode for verification and CI.
 
 ## Re-building the connection between ARA and CVA6
 
