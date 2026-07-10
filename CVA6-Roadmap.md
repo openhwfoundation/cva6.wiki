@@ -58,10 +58,11 @@ The vanilla WT and WB caches are now deprecated and will be removed from the cod
 
 ## DCLS implementations
 
-Two DCLS (dual-core lockstep) projects were conducted, unknownly of each other.
+Three DCLS (dual-core lockstep) projects were conducted, unknownly of each other.
 
 - [cva6-safe](https://github.com/openhwgroup/cva6-safe) features DCLS and error detection and recovery in L1 caches and  with temporal diversity. It can be configured in dual-core AMP for non-critical workloads. It has been tested with Linux and Zephyr and has been integrated in a taped-out 18 nm SoC.
 - [cva6-dcls](https://github.com/openhwgroup/cva6-dcls) has similar features and will soon undergo a verification campaign.
+- eLS (embedded lock-step) based on CV32A60X.
 
 The teams are now cooperating to converge and include these safety features in the CVA6 repository, including the transition to HPDCache.
 
