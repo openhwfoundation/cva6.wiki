@@ -23,6 +23,16 @@ SDTrig will be updated to work in more configurations.
 
 We are receiving many new issues and trying to triage and solve them.
 
+## CI Infrastructure
+
+Redesigning the Thales CI infrastructure to handle multiple configurations.
+
+## Trace unifying
+
+The simulation environment logs committed instructions in two ways for historical reason. We'll keep the one connected to RVFI to ease maintenance.
+
+Note: No impact on the TIP implemented in the RTL code.
+
 # Medium term
 
 Ongoing activities with significant interaction with the CVA6 team.
@@ -43,6 +53,8 @@ For radiative environments like space, the HPDCache is getting an optional harde
 - Redundant bits over bus accesses (to L2 cache or main memory) to harden the in-flight transactions.
 
 The hardened HPDCache is a natural candidate for integration into a DCLS (dual-core lockstep) or TMR (triple-modular redundancy) design.
+
+The vanilla WT and WB caches are now deprecated and will be removed from the code base.
 
 ## DCLS implementations
 
@@ -69,7 +81,7 @@ COSMIC, a secure enclave design project, in partnership with Capabilities Limite
 
 ## New CI
 
-The OpenHW staff is deploying a new CI environment as a complement to the current environments. Unifying could come in a second step.
+The OpenHW staff is deploying a new CI environment as a complement to the current environment. Unifying could come in a second step.
 
 ## RVB23 profile support
 
@@ -86,6 +98,10 @@ Performance improvements of the CVA6 subsystem (``corev-apu``) for Genesys II (A
 ## Single Source of Truth (SSoT)
 
 As CVA6 supports many configurations (e.g. 32/64 bits, with/without MMU...), this progressive work will strive to align more tools in the flow (e.g. Spike configuration).
+
+## SAIL as a reference
+
+Replacing Spike by Sail as a reference mode for verification and CI is considered.
 
 ## SW support for CVA6
 
@@ -123,13 +139,13 @@ A detailed analysis of gaps, with their actual RISC-V extension names, is on-goi
 
 For theses gaps, **contributions are welcome** to documentation, RTL design, CI (continuous integration) tests and ideally full verification.
 
-## New CV64A6 core verification & SAIL as a reference
-
-Thales is contemplating the verification of a new CV64A6 configuration, incluing MMU and FPU. Key discussion points include the replacing of Spike by Sail as a reference mode for verification and CI.
-
 ## Re-building the connection between ARA and CVA6
 
 ARA is a vector processor built by the PULP team. Some work is needed to reconnect it with CVA6, possibly through the CV-X-IF coprocessor interface.
+
+## New CV64A6 core verification
+
+Thales is contemplating the TRL-5 verification of a new CV64A6 configuration, including MMU and FPU.
 
 ## Higher performances (and architectural revisit)
 
