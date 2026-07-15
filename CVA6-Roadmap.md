@@ -1,6 +1,3 @@
-> [!IMPORTANT]  
-> This page is a draft, currently reviewed by the CVA6 team.
-
 This roadmap presents the CVA6 team's plans and upcoming work. It is intended to provide visibility on our directions to a broader audience.
 
 # Short term
